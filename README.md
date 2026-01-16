@@ -2,17 +2,11 @@
 
 ## Motivation
 
-I came across an article making compelling claims about Kalman filters for stock price prediction:
-
-> "What if your price filter could adjust itself automatically, responding faster when markets truly change and ignoring randomness when they do not?"
-
-The article argued that Kalman filters "consistently outperform traditional moving averages" and provide "institutional-grade insight" for traders. As someone interested in separating signal from noise in time series, I wanted to test these claims empirically.
-
-More importantly, I wondered: **If adaptive filtering is so powerful, can modern deep learning approaches (LSTM, Transformers) do even better?**
+I came across [an article making compelling claims about Kalman filters](https://medium.com/coding-nexus/why-the-kalman-filter-beats-moving-averages-in-trading-36d215a3f1b7) for stock price prediction. The article argued that Kalman filters "consistently outperform traditional moving averages" and provide "institutional-grade insight" for traders. I was curious as to the claims and so I decided to test this assertion. So, I decided to test Kalman against traditional filters and also modern deep learning approaches (LSTM, Transformers).
 
 ## What I Did
 
-I designed a controlled comparison study with five filtering approaches:
+I designed a  comparison study with five filtering approaches:
 
 ### Traditional Filters
 - **Simple Moving Average (SMA-30)**: 30-day rolling mean
@@ -33,20 +27,20 @@ I designed a controlled comparison study with five filtering approaches:
 - **Ticker**: AAPL (Apple Inc.)
 - **Period**: 2015-2024 (10 years)
 - **Split**: 80% training, 20% test
-- **Sequence Length**: 60 days for neural networks
+- **Sequence Length (Lookback window)**: 60 days for neural networks
 
 ## What I Found
 
 ### The Article's Claims Were Partially Validated
 
-The Kalman filter **did** win overall:
+The Kalman filter won overall:
 - **Best RMSE**: 4.7039 (Kalman-2State)
 - **Best Lag**: 0.9905 (highly responsive)
 - **Best Direction Accuracy**: 57.17% (LSTM)
 
 The Kalman filter genuinely provides adaptive smoothing that responds to market changes while filtering noise.
 
-### But Traditional Methods Dominated Learned Approaches
+### Traditional Methods Dominated Learned Approaches
 
 This was the surprising finding:
 
@@ -69,7 +63,7 @@ SMA-30: 0.9535
 Transformer: 0.4659
 ```
 
-The LSTM essentially **learned to approximate the Kalman filter** through training, achieving similar responsiveness but with:
+The LSTM learned to approximate the Kalman filter through training, achieving similar responsiveness but with:
 - 3x worse prediction accuracy
 - GPU compute requirements
 - Hyperparameter tuning needs
@@ -89,10 +83,10 @@ Financial price filtering appears to be a problem where:
 
 In such domains, classical methods that match the problem structure outperform universal approximators (neural networks) that must learn the structure from data.
 
-### Direction Accuracy Is Sobering
+### Direction Accuracy Was Surprising
 
-Even the best filter (LSTM) only achieved **57.17% direction accuracy** - barely better than random on the actual trading decision (buy/hold/sell). This suggests:
-- Price filtering ≠ profitable trading
+Even the best filter (LSTM) only achieved 57.17% direction accuracy - barely better than random on the actual trading decision (buy/hold/sell). This suggests:
+- Price filtering <> profitable trading
 - The "edge" from better smoothing is marginal
 - Other factors (position sizing, risk management, execution) likely matter more
 
@@ -108,7 +102,7 @@ I want to be transparent about limitations and alternative explanations:
 ### 2. **Hyperparameter Choices**
 - Neural networks are sensitive to architecture and training decisions
 - I used: 60-day sequences, 3 layers, 128 hidden units, 100 epochs
-- Different choices might yield different results
+- I didn't attempt to optimize the hyperparameters or experiment with model architecture
 - Traditional filters also have parameters (window=30 for SMA/EMA), but fewer
 
 ### 3. **Evaluation Metric Focus**
@@ -128,7 +122,7 @@ I want to be transparent about limitations and alternative explanations:
 
 ### 6. **Overfitting Risk**
 - Kalman filter parameters were set manually, not optimized on test data
-- If I had tuned Kalman on the test set, results would be invalid
+- But, if I had tuned Kalman on the test set, results would be invalid
 - Neural networks trained only on training data, but architecture choices informed by domain knowledge
 
 ### 7. **Computational Resources**
@@ -141,7 +135,7 @@ I want to be transparent about limitations and alternative explanations:
 To strengthen or refute these findings, future work should:
 
 1. **Test across multiple assets**: Stocks, forex, commodities, crypto
-2. **Test across regimes**: Bull markets, bear markets, high volatility periods, crises
+2. **Test across market conditions**: Bull markets, bear markets, high volatility periods, crises
 3. **Hyperparameter search**: Grid search or Bayesian optimization for neural architectures
 4. **Hybrid approaches**: Use Kalman for smoothing + neural networks for regime detection
 5. **Alternative features**: Incorporate volume, order flow, sentiment, macro indicators
@@ -151,7 +145,7 @@ To strengthen or refute these findings, future work should:
 
 ## Lessons Learned
 
-1. **Simple ≠ Inferior**: The 1960s Kalman filter matched or beat 2020s architectures
+1. **Simple <> Inferior**: The 1960s Kalman filter matched or beat 2020s architectures
 2. **Match tools to problems**: Use the right amount of sophistication for the task
 3. **Baselines matter**: Always compare against strong classical methods before claiming improvement
 4. **Metrics vs Reality**: Good RMSE doesn't guarantee trading profit
@@ -180,9 +174,9 @@ All cells run sequentially. Total runtime: ~15 minutes on GPU, ~2 hours on CPU.
 The original article's claims about Kalman filters were substantiated - they do provide adaptive filtering superior to fixed-window moving averages. However, the implicit assumption that "more sophisticated = better" doesn't hold here. Deep learning approaches failed to outperform classical methods on this task.
 
 This doesn't mean neural networks are bad for finance. It means:
-- **Problem structure matters**
-- **Simple analytical solutions can be optimal**
-- **More research is needed to identify where complexity helps**
+- Problem structure matters
+- Simple analytical solutions can be optimal
+- More research is needed to identify where complexity helps
 
 I learned as much from what didn't work as from what did. That's science.
 
